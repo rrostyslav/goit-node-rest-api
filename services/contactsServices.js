@@ -1,71 +1,46 @@
-import { randomUUID } from "node:crypto";
-import { readFile, writeFile } from "node:fs/promises";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
-
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
-const contactsPath = join(__dirname, "../db/contacts.json");
-
-const readContacts = async () => {
-  const data = await readFile(contactsPath, "utf-8");
-  return JSON.parse(data);
-};
-
-const writeContacts = async (contacts) => {
-  await writeFile(contactsPath, JSON.stringify(contacts, null, 2) + "\n");
-};
+import Contact from "../models/Contact.js";
 
 export const listContacts = async () => {
-  return await readContacts();
+  return await Contact.findAll();
 };
 
 export const getContactById = async (contactId) => {
-  const contacts = await readContacts();
-  return contacts.find(({ id }) => id === contactId) ?? null;
+  return await Contact.findByPk(contactId);
 };
 
 export const removeContact = async (contactId) => {
-  const contacts = await readContacts();
-  const contactIndex = contacts.findIndex(({ id }) => id === contactId);
+  const contact = await Contact.findByPk(contactId);
 
-  if (contactIndex === -1) {
+  if (!contact) {
     return null;
   }
 
-  const [removedContact] = contacts.splice(contactIndex, 1);
-  await writeContacts(contacts);
-
-  return removedContact;
+  await contact.destroy();
+  return contact;
 };
 
 export const addContact = async (payload) => {
-  const contacts = await readContacts();
-  const newContact = {
-    id: randomUUID(),
-    ...payload,
-  };
-
-  contacts.push(newContact);
-  await writeContacts(contacts);
-
-  return newContact;
+  return await Contact.create(payload);
 };
 
 export const updateContact = async (contactId, payload) => {
-  const contacts = await readContacts();
-  const contactIndex = contacts.findIndex(({ id }) => id === contactId);
+  const contact = await Contact.findByPk(contactId);
 
-  if (contactIndex === -1) {
+  if (!contact) {
     return null;
   }
 
-  contacts[contactIndex] = {
-    ...contacts[contactIndex],
-    ...payload,
-  };
+  await contact.update(payload);
+  return contact;
+};
 
-  await writeContacts(contacts);
+export const updateStatusContact = async (contactId, payload) => {
+  const contact = await Contact.findByPk(contactId);
 
-  return contacts[contactIndex];
+  if (!contact) {
+    return null;
+  }
+
+  await contact.update(payload);
+  return contact;
 };

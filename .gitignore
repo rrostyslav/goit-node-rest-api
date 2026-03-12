@@ -5,3 +5,7 @@ node_modules/
 .DS_Store
 *.md
 !README.md
+.env
+.env.*
+!.env.example
+*.postman_collection.json
