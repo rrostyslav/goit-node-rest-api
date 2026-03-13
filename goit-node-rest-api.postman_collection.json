@@ -40,6 +40,10 @@
       "value": ""
     },
     {
+      "key": "verificationToken",
+      "value": ""
+    },
+    {
       "key": "token",
       "value": ""
     },
@@ -81,6 +85,9 @@
                   "pm.test(\"Response contains created user\", () => {",
                   "  pm.expect(data.user.email).to.eql(pm.collectionVariables.get(\"testEmail\"));",
                   "  pm.expect(data.user.subscription).to.eql(\"starter\");",
+                  "});",
+                  "pm.test(\"Verification token is not returned in response\", () => {",
+                  "  pm.expect(data.verificationToken).to.eql(undefined);",
                   "});"
                 ]
               }
@@ -110,6 +117,7 @@
               ]
             }
           },
+          "description": "After this request, copy the verification token from the email body and save it into the collection variable verificationToken.",
           "response": []
         },
         {
@@ -156,6 +164,49 @@
           "response": []
         },
         {
+          "name": "Login Before Verification",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 401\", () => pm.response.to.have.status(401));",
+                  "const data = pm.response.json();",
+                  "pm.test(\"Email verification is required\", () => {",
+                  "  pm.expect(data.message).to.eql(\"Email not verify\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{testEmail}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
           "name": "Login Validation Error",
           "event": [
             {
@@ -183,7 +234,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"email\": \"{{testEmail}}\"\n}"
+              "raw": "{\n  \"email\": \"{{testEmail}}\",\n  \"password\": \"wrongpass123\"\n}"
             },
             "url": {
               "raw": "{{baseUrl}}/api/auth/login",
@@ -194,6 +245,207 @@
                 "api",
                 "auth",
                 "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Resend Verification Email",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "const data = pm.response.json();",
+                  "pm.test(\"Resend message is returned\", () => {",
+                  "  pm.expect(data.message).to.eql(\"Verification email sent\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{testEmail}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/verify",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "verify"
+              ]
+            }
+          },
+          "description": "You can use this request before verification if the first email was lost. If a new token is issued by your provider flow, update the collection variable verificationToken from the latest email.",
+          "response": []
+        },
+        {
+          "name": "Resend Verification Missing Email",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 400\", () => pm.response.to.have.status(400));",
+                  "const data = pm.response.json();",
+                  "pm.test(\"Missing email message is returned\", () => {",
+                  "  pm.expect(data.message).to.eql(\"missing required field email\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/verify",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "verify"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Verify Email Invalid Token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 404\", () => pm.response.to.have.status(404));",
+                  "const data = pm.response.json();",
+                  "pm.test(\"User not found message is returned\", () => {",
+                  "  pm.expect(data.message).to.eql(\"User not found\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/verify/invalid-token",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "verify",
+                "invalid-token"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Verify Email",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "const data = pm.response.json();",
+                  "pm.test(\"Verification success message is returned\", () => {",
+                  "  pm.expect(data.message).to.eql(\"Verification successful\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/verify/{{verificationToken}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "verify",
+                "{{verificationToken}}"
+              ]
+            }
+          },
+          "description": "Before running, set the collection variable verificationToken from the received email link.",
+          "response": []
+        },
+        {
+          "name": "Resend Verification For Verified User",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 400\", () => pm.response.to.have.status(400));",
+                  "const data = pm.response.json();",
+                  "pm.test(\"Verified user message is returned\", () => {",
+                  "  pm.expect(data.message).to.eql(\"Verification has already been passed\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{testEmail}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/verify",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "verify"
               ]
             }
           },

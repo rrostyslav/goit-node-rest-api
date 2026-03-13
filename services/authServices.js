@@ -4,6 +4,10 @@ export const getUserByEmail = async (email) => {
   return await User.findOne({ where: { email } });
 };
 
+export const getUserByVerificationToken = async (verificationToken) => {
+  return await User.findOne({ where: { verificationToken } });
+};
+
 export const getUserById = async (id) => {
   return await User.findByPk(id);
 };
@@ -31,5 +35,16 @@ export const updateUserAvatar = async (id, avatarURL) => {
   }
 
   await user.update({ avatarURL });
+  return user;
+};
+
+export const verifyUser = async (id) => {
+  const user = await User.findByPk(id);
+
+  if (!user) {
+    return null;
+  }
+
+  await user.update({ verify: true, verificationToken: null });
   return user;
 };

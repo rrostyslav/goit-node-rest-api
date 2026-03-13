@@ -9,8 +9,18 @@ const mockValidate = jest.fn();
 await jest.unstable_mockModule("../services/authServices.js", () => ({
   createUser: jest.fn(),
   getUserByEmail: mockGetUserByEmail,
+  getUserByVerificationToken: jest.fn(),
   updateUserAvatar: jest.fn(),
   updateUserToken: mockUpdateUserToken,
+  verifyUser: jest.fn(),
+}));
+
+await jest.unstable_mockModule("../services/mailServices.js", () => ({
+  sendVerificationEmail: jest.fn(),
+}));
+
+await jest.unstable_mockModule("nanoid", () => ({
+  nanoid: jest.fn(),
 }));
 
 await jest.unstable_mockModule("bcryptjs", () => ({
@@ -29,6 +39,9 @@ await jest.unstable_mockModule("jsonwebtoken", () => ({
 await jest.unstable_mockModule("../schemas/authSchemas.js", () => ({
   authSchema: {
     validate: mockValidate,
+  },
+  emailSchema: {
+    validate: jest.fn(),
   },
 }));
 
@@ -56,6 +69,7 @@ describe("login controller", () => {
       email: "test@example.com",
       password: "hashed-password",
       subscription: "starter",
+      verify: true,
     };
 
     mockValidate.mockReturnValue({
