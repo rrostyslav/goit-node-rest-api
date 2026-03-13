@@ -17,6 +17,11 @@ const User = sequelize.define("user", {
     values: ["starter", "pro", "business"],
     defaultValue: "starter",
   },
+  avatarURL: {
+    type: DataTypes.STRING,
+    allowNull: false,
+    defaultValue: "https://www.gravatar.com/avatar?d=mp",
+  },
   token: {
     type: DataTypes.STRING,
     defaultValue: null,

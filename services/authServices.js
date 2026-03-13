@@ -22,3 +22,14 @@ export const updateUserToken = async (id, token) => {
   await user.update({ token });
   return user;
 };
+
+export const updateUserAvatar = async (id, avatarURL) => {
+  const user = await User.findByPk(id);
+
+  if (!user) {
+    return null;
+  }
+
+  await user.update({ avatarURL });
+  return user;
+};
