@@ -1,10 +1,5 @@
-import { existsSync } from "node:fs";
 import { Sequelize } from "sequelize";
-import dotenv from "dotenv";
-
-const envPath = existsSync(".env.local") ? ".env.local" : ".env";
-
-dotenv.config({ path: envPath });
+import "../config/env.js";
 
 export const sequelize = new Sequelize({
   database: process.env.POSTGRESQL_DB,
@@ -25,7 +20,7 @@ export const initDatabase = async () => {
   try {
     await sequelize.authenticate();
     console.log("Database connection successful");
-    await sequelize.sync();
+    await sequelize.sync({ alter: true });
   } catch (error) {
     console.log(error.message);
     process.exit(1);

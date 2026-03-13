@@ -1,15 +1,15 @@
 import Contact from "../models/Contact.js";
 
-export const listContacts = async () => {
-  return await Contact.findAll();
+export const listContacts = async (owner) => {
+  return await Contact.findAll({ where: { owner } });
 };
 
-export const getContactById = async (contactId) => {
-  return await Contact.findByPk(contactId);
+export const getContactById = async (contactId, owner) => {
+  return await Contact.findOne({ where: { id: contactId, owner } });
 };
 
-export const removeContact = async (contactId) => {
-  const contact = await Contact.findByPk(contactId);
+export const removeContact = async (contactId, owner) => {
+  const contact = await Contact.findOne({ where: { id: contactId, owner } });
 
   if (!contact) {
     return null;
@@ -23,8 +23,8 @@ export const addContact = async (payload) => {
   return await Contact.create(payload);
 };
 
-export const updateContact = async (contactId, payload) => {
-  const contact = await Contact.findByPk(contactId);
+export const updateContact = async (contactId, owner, payload) => {
+  const contact = await Contact.findOne({ where: { id: contactId, owner } });
 
   if (!contact) {
     return null;
@@ -34,8 +34,8 @@ export const updateContact = async (contactId, payload) => {
   return contact;
 };
 
-export const updateStatusContact = async (contactId, payload) => {
-  const contact = await Contact.findByPk(contactId);
+export const updateStatusContact = async (contactId, owner, payload) => {
+  const contact = await Contact.findOne({ where: { id: contactId, owner } });
 
   if (!contact) {
     return null;
